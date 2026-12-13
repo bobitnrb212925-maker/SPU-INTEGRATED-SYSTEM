@@ -1,0 +1,149 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SPU Staff Portal</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;padding:20px;
+ font-family:Arial,sans-serif;
+ background:url("assets/campus.jpg") center/cover no-repeat;
+ display:flex;justify-content:center;align-items:center;
+}
+.box{
+ width:460px;max-height:95vh;overflow-y:auto;
+ background:#902832;padding:25px;border-radius:18px;
+ text-align:center;color:white;box-shadow:0 5px 25px #0008;
+}
+.logo{
+ width:100%;height:80px;object-fit:contain;
+ background:#681326;border-radius:10px;
+}
+h2{color:#ffe58a;margin:15px}
+label{
+ display:block;text-align:left;color:#ffe58a;
+ font-weight:bold;margin:14px 0 6px
+}
+input,select{
+ width:100%;padding:13px;margin:5px 0;
+ border:0;border-radius:8px;font-size:14px;
+}
+button{
+ width:100%;padding:13px;border:0;border-radius:8px;
+ background:#fff3a6;color:#902832;font-weight:bold;
+ cursor:pointer;margin-top:12px;
+}
+button:hover{background:#ffe477}
+button:disabled{opacity:.6;cursor:not-allowed}
+a{color:#ffe58a;font-weight:bold;text-decoration:none}
+#msg{color:#ffe58a;min-height:20px}
+footer{
+ background:#123765;margin:20px -25px -25px;
+ padding:9px;border-radius:0 0 18px 18px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+
+<img src="assets/logo.png" class="logo" alt="St Paul's University">
+
+<h2>Staff Login Portal</h2>
+
+<form id="staffForm">
+
+<label>Staff Account</label>
+
+<select id="role" required>
+<option value="">Select your role</option>
+<option value="admin">System Administrator</option>
+<option value="hod">Head of Department</option>
+<option value="dean">Dean</option>
+<option value="registrar">Academic Registrar</option>
+</select>
+
+<label>Email Address</label>
+
+<input id="email" type="email"
+placeholder="Enter staff email" required>
+
+<label>Password</label>
+
+<input id="password" type="password"
+placeholder="Enter password" required>
+
+<button type="submit" id="submitBtn">LOG IN</button>
+
+<p id="msg"></p>
+
+</form>
+
+<p><a href="login.html">← Return to Student Portal</a></p>
+
+<footer>St. Paul's University · Staff Management System</footer>
+
+</div>
+
+<script>
+document.getElementById('staffForm').addEventListener('submit',async function(e){
+
+ e.preventDefault();
+
+ const msg=document.getElementById('msg');
+ const btn=document.getElementById('submitBtn');
+
+ msg.textContent='';
+ btn.disabled=true;
+ btn.textContent='PLEASE WAIT...';
+
+ try{
+
+  const response=await fetch('/api/auth/login',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({
+    role:document.getElementById('role').value,
+    email:document.getElementById('email').value.trim(),
+    password:document.getElementById('password').value
+   })
+  });
+
+  const data=await response.json();
+
+  if(!response.ok||!data.success){
+   throw Error(data.message||'Login failed');
+  }
+
+  if(!data.staff||!['admin','hod','dean','registrar'].includes(data.staff.role)){
+   throw Error('This portal is for authorised staff accounts only.');
+  }
+
+  // Separate staff session from student session
+  localStorage.setItem('spuStaffToken',data.token);
+  localStorage.setItem('spuStaff',JSON.stringify(data.staff));
+
+  // Do not overwrite the student token
+  location.href='staff-dashboard.html';
+
+ }catch(error){
+
+  msg.textContent=error.message;
+
+ }finally{
+
+  btn.disabled=false;
+  btn.textContent='LOG IN';
+
+ }
+
+});
+</script>
+
+</body>
+</html>

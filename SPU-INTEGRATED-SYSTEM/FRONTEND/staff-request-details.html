@@ -1,0 +1,214 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPU | Review Academic Request</title>
+<style>
+*{box-sizing:border-box}
+:root{--maroon:#681326;--gold:#f5d98b;--bg:#f6f4f5;--text:#30252a;--muted:#81757a;--border:#eee3e6}
+body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}
+header{background:var(--maroon);color:white;padding:20px 6%;display:flex;justify-content:space-between;align-items:center;gap:15px}
+header small{display:block;color:var(--gold);margin-top:6px}
+header a{color:white;text-decoration:none}
+main{max-width:950px;margin:35px auto;padding:0 20px}
+.panel{background:white;border:1px solid var(--border);border-radius:12px;padding:25px;margin-bottom:20px}
+h1,h2{color:var(--maroon)}
+h1{font-size:25px;margin:0 0 8px}
+h2{font-size:18px;margin-top:0}
+.muted{color:var(--muted);font-size:13px;line-height:1.6}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.field{padding:13px 0;border-bottom:1px solid var(--border)}
+.field small{display:block;color:var(--muted);margin-bottom:7px}
+.field strong{font-size:14px;overflow-wrap:anywhere}
+.description{white-space:pre-wrap;line-height:1.7;font-size:14px}
+textarea{width:100%;min-height:110px;padding:13px;border:1px solid #ded2d6;border-radius:8px;font:inherit;resize:vertical}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+button{border:0;border-radius:7px;padding:12px 19px;font-weight:bold;cursor:pointer}
+.approve{background:#e5f3e9;color:#176332}
+.reject{background:#f9e5e7;color:#922333}
+.return{background:#fff2d8;color:#805c00}
+.back{background:#f4e9ec;color:var(--maroon)}
+button:disabled{opacity:.55;cursor:not-allowed}
+#message{margin:15px 0;font-size:14px;color:var(--maroon)}
+@media(max-width:650px){.grid{grid-template-columns:1fr}header{padding:18px 20px}.panel{padding:18px}}
+</style>
+</head>
+<body>
+
+<header>
+ <div>
+  <b>ST. PAUL'S UNIVERSITY</b>
+  <small>ACADEMIC WORKFLOW MANAGEMENT SYSTEM</small>
+ </div>
+ <a href="staff-queue.html">← Approval Queue</a>
+</header>
+
+<main>
+ <section class="panel">
+  <h1>Review Academic Request</h1>
+  <p class="muted">Review the student's information and request before recording your decision.</p>
+  <div id="message">Loading request details...</div>
+ </section>
+
+ <section class="panel" id="requestPanel" hidden>
+  <h2>Request Information</h2>
+  <div class="grid">
+   <div class="field"><small>Reference Number</small><strong id="code">—</strong></div>
+   <div class="field"><small>Request Type</small><strong id="type">—</strong></div>
+   <div class="field"><small>Student Name</small><strong id="student">—</strong></div>
+   <div class="field"><small>Registration Number</small><strong id="registration">—</strong></div>
+   <div class="field"><small>Student Email</small><strong id="email">—</strong></div>
+   <div class="field"><small>Department</small><strong id="department">—</strong></div>
+   <div class="field"><small>Programme</small><strong id="programme">—</strong></div>
+   <div class="field"><small>Priority</small><strong id="priority">—</strong></div>
+   <div class="field"><small>Current Status</small><strong id="status">—</strong></div>
+   <div class="field"><small>Current Approval Stage</small><strong id="stage">—</strong></div>
+  </div>
+  <div class="field">
+   <small>Student's Explanation</small>
+   <div class="description" id="description">—</div>
+  </div>
+ </section>
+
+ <section class="panel" id="decisionPanel" hidden>
+  <h2>Administrator / Staff Decision</h2>
+  <p class="muted">Add a comment if necessary, then select the appropriate action.</p>
+  <label for="comment"><b>Review comment</b></label>
+  <textarea id="comment" placeholder="Enter your review comments here..."></textarea>
+  <div class="actions">
+   <button class="approve" onclick="submitDecision('approve')">Approve &amp; Forward</button>
+   <button class="reject" onclick="submitDecision('reject')">Reject Request</button>
+   <button class="return" onclick="submitDecision('return')">Return to Student</button>
+   <button class="back" onclick="location.href='staff-queue.html'">Back to Queue</button>
+  </div>
+ </section>
+</main>
+
+<script>
+const token = localStorage.getItem('spuStaffToken');
+let user = {};
+try { user = JSON.parse(localStorage.getItem('spuStaff') || '{}'); } catch(e) {}
+
+const params = new URLSearchParams(location.search);
+const requestId = params.get('id');
+
+const roleNames = {
+ admin:'System Administrator',
+ hod:'Head of Department',
+ dean:'Dean',
+ registrar:'Academic Registrar'
+};
+
+let currentRequest = null;
+
+function showMessage(text) {
+ document.getElementById('message').textContent = text;
+}
+
+function setText(id,value) {
+ document.getElementById(id).textContent =
+  value === null || value === undefined || value === '' ? '—' : value;
+}
+
+async function loadRequest() {
+ if (!token || !user.role || user.role === 'student') {
+  location.href = 'staff-login.html';
+  return;
+ }
+
+ if (!requestId) {
+  showMessage('No request ID was provided.');
+  return;
+ }
+
+ try {
+  const response = await fetch('/api/requests', {
+   headers:{Authorization:'Bearer ' + token}
+  });
+  const data = await response.json();
+
+  if (!response.ok) throw Error(data.message || 'Could not load requests.');
+
+  currentRequest = (data.requests || []).find(x => String(x.id) === String(requestId));
+
+  if (!currentRequest) {
+   showMessage('This request was not found in your accessible requests.');
+   return;
+  }
+
+  if (currentRequest.current_stage !== user.role) {
+   showMessage('This request is not currently assigned to your approval stage.');
+   return;
+  }
+
+  setText('code',currentRequest.request_code);
+  setText('type',currentRequest.request_type);
+  setText('student',currentRequest.student_name);
+  setText('registration',currentRequest.registration_number);
+  setText('email',currentRequest.student_email);
+  setText('department',currentRequest.department);
+  setText('programme',currentRequest.programme);
+  setText('priority',currentRequest.priority);
+  setText('status',currentRequest.status);
+  setText('stage',roleNames[currentRequest.current_stage] || currentRequest.current_stage);
+  setText('description',currentRequest.description);
+
+  document.getElementById('requestPanel').hidden = false;
+  document.getElementById('decisionPanel').hidden = false;
+  showMessage('Request loaded. You are reviewing this request as ' + (roleNames[user.role] || user.role) + '.');
+
+ } catch(error) {
+  showMessage('Error: ' + error.message);
+ }
+}
+
+async function submitDecision(action) {
+ if (!currentRequest) return;
+
+ const labels = {
+  approve:'approve and forward this request',
+  reject:'reject this request',
+  return:'return this request to the student'
+ };
+
+ if (!confirm('Are you sure you want to ' + labels[action] + '?')) return;
+
+ const buttons = document.querySelectorAll('#decisionPanel button');
+ buttons.forEach(button => button.disabled = true);
+ showMessage('Submitting your decision...');
+
+ try {
+  const response = await fetch('/api/requests/' + encodeURIComponent(requestId) + '/decision', {
+   method:'POST',
+   headers:{
+    'Content-Type':'application/json',
+    Authorization:'Bearer ' + token
+   },
+   body:JSON.stringify({
+    action,
+    comment:document.getElementById('comment').value.trim()
+   })
+  });
+
+  const data = await response.json();
+  if (!response.ok) throw Error(data.message || 'Decision could not be saved.');
+
+  showMessage(data.message + ' New status: ' + data.status);
+  document.getElementById('decisionPanel').hidden = true;
+
+  setTimeout(() => {
+   location.href = 'staff-queue.html';
+  },1500);
+
+ } catch(error) {
+  showMessage('Error: ' + error.message);
+  buttons.forEach(button => button.disabled = false);
+ }
+}
+
+loadRequest();
+</script>
+</body>
+</html>

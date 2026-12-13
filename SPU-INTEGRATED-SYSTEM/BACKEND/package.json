@@ -1,0 +1,20 @@
+{
+  "name": "spu-integrated-workflow",
+  "version": "1.0.0",
+  "private": true,
+  "description": "St Paul's University academic request workflow backend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "setup": "node database/setup.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^11.8.1",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "allowScripts": {
+    "better-sqlite3@11.10.0": true
+  }
+}

@@ -1,0 +1,405 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SPU - My Approvals</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    display: flex;
+    min-height: 100vh;
+    background: #f4f4f4;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 260px;
+    background: #681326;
+    color: white;
+    padding: 25px 18px;
+    flex-shrink: 0;
+}
+
+.logo {
+    text-align: center;
+    padding: 15px 5px 30px;
+    border-bottom: 1px solid #ffffff40;
+    margin-bottom: 25px;
+}
+
+.logo h2 {
+    font-size: 21px;
+}
+
+.logo p {
+    font-size: 12px;
+    margin-top: 7px;
+    color: #ffe58a;
+}
+
+.sidebar a {
+    display: block;
+    color: white;
+    text-decoration: none;
+    padding: 14px;
+    margin: 8px 0;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: #902832;
+}
+
+/* MAIN */
+.main {
+    flex: 1;
+    padding: 30px;
+    min-width: 0;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.topbar h1 {
+    color: #681326;
+}
+
+.profile {
+    background: white;
+    padding: 12px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.welcome {
+    background: #902832;
+    color: white;
+    padding: 25px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+}
+
+.welcome h2 {
+    margin-bottom: 8px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.stat {
+    background: white;
+    padding: 22px;
+    border-radius: 9px;
+    border-left: 5px solid #902832;
+}
+
+.stat h3 {
+    color: #681326;
+    font-size: 27px;
+    margin-bottom: 7px;
+}
+
+.stat p {
+    color: #666;
+    font-size: 13px;
+}
+
+.section {
+    background: white;
+    padding: 22px;
+    border-radius: 10px;
+}
+
+.section h2 {
+    color: #681326;
+    margin-bottom: 20px;
+}
+
+.request {
+    border: 1px solid #ddd;
+    padding: 20px;
+    border-radius: 9px;
+    margin-bottom: 18px;
+}
+
+.request-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.request h3 {
+    color: #681326;
+}
+
+.status {
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    background: #fff0c2;
+    color: #805900;
+    height: fit-content;
+}
+
+.status.approved {
+    background: #d9f5df;
+    color: #176b2c;
+}
+
+.status.rejected {
+    background: #ffe0e0;
+    color: #a00000;
+}
+
+.progress {
+    display: flex;
+    justify-content: space-between;
+    gap: 5px;
+    margin: 22px 0;
+}
+
+.stage {
+    flex: 1;
+    text-align: center;
+    font-size: 11px;
+    color: #888;
+    border-top: 4px solid #ddd;
+    padding-top: 9px;
+}
+
+.stage.done {
+    border-color: #902832;
+    color: #681326;
+    font-weight: bold;
+}
+
+.details {
+    background: #f8f8f8;
+    padding: 14px;
+    border-radius: 7px;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.empty {
+    text-align: center;
+    padding: 40px 15px;
+    color: #777;
+}
+
+.new-btn {
+    display: inline-block;
+    margin-top: 15px;
+    background: #902832;
+    color: white;
+    padding: 11px 18px;
+    border-radius: 6px;
+    text-decoration: none;
+}
+
+.logout {
+    margin-top: 25px;
+    cursor: pointer;
+    border: none;
+    background: #902832;
+    color: white;
+    padding: 12px;
+    width: 100%;
+    border-radius: 6px;
+}
+
+@media(max-width: 750px) {
+    body {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .main {
+        padding: 18px;
+    }
+
+    .progress {
+        flex-wrap: wrap;
+    }
+
+    .stage {
+        min-width: 65px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="logo">
+        <h2>ST. PAUL'S UNIVERSITY</h2>
+        <p>STUDENT PORTAL</p>
+    </div>
+
+    <a href="index.html">Dashboard</a>
+    <a href="requests.html">My Requests</a>
+    <a href="new-request.html">New Request</a>
+    <a href="approvals.html" class="active">Approvals</a>
+    <button class="logout" onclick="logout()">Logout</button>
+</aside>
+
+<main class="main">
+
+    <div class="topbar">
+        <h1>My Approvals</h1>
+        <div class="profile">
+            <span id="studentName">Student</span>
+        </div>
+    </div>
+
+    <div class="welcome">
+        <h2>Approval Tracking</h2>
+        <p>View your academic requests and monitor their approval progress.</p>
+    </div>
+
+    <div class="stats">
+        <div class="stat">
+            <h3 id="totalRequests">0</h3>
+            <p>Total Requests</p>
+        </div>
+
+        <div class="stat">
+            <h3 id="pendingRequests">0</h3>
+            <p>Pending Requests</p>
+        </div>
+
+        <div class="stat">
+            <h3 id="approvedRequests">0</h3>
+            <p>Approved Requests</p>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>My Approval Records</h2>
+        <div id="requests"></div>
+    </div>
+
+</main>
+
+<script>
+// CHECK LOGGED-IN STUDENT
+let student = {};
+
+try {
+    student = JSON.parse(localStorage.getItem("loggedStudent") || "{}");
+} catch (error) {
+    student = {};
+}
+
+if (!localStorage.getItem("loggedStudent")) {
+    window.location.href = "login.html";
+}
+
+document.getElementById("studentName").textContent =
+    student.name || student.fullName || student.username || "Student";
+
+// GET REQUESTS
+async function getRequests(){
+    const token=localStorage.getItem("spuToken");
+    if(!token){window.location.href="login.html";return [];}
+    const response=await fetch("/api/requests",{headers:{Authorization:"Bearer "+token}});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.message||"Could not load requests.");
+    return data.requests||[];
+}
+
+// APPROVAL STAGE
+function getStage(status) {
+    status = String(status || "Submitted").toLowerCase();
+
+    if (status.includes("approved")) return 4;
+    if (status.includes("rejected")) return 4;
+    if (status.includes("registrar")) return 3;
+    if (status.includes("dean")) return 2;
+    if (status.includes("hod")) return 1;
+
+    return 0;
+}
+
+// DISPLAY REQUESTS
+async function displayRequests(){
+    const container=document.getElementById("requests");
+    container.textContent="Loading your requests...";
+    try{
+        const requests=await getRequests();
+        document.getElementById("totalRequests").textContent=requests.length;
+        document.getElementById("pendingRequests").textContent=requests.filter(r=>String(r.status).startsWith("Pending")).length;
+        document.getElementById("approvedRequests").textContent=requests.filter(r=>r.status==="Approved").length;
+        if(!requests.length){container.innerHTML='<div class="empty"><h3>No approval records found</h3><p>Your submitted academic requests will appear here.</p><a href="new-request.html" class="new-btn">Submit New Request</a></div>';return;}
+        container.innerHTML="";
+        requests.forEach(request=>{
+            const status=request.status||"Pending HOD Review",stage=getStage(status),rejected=status==="Rejected",approved=status==="Approved";
+            const stages=["Submitted","HOD Review","Dean Review","Registrar Review",rejected?"Rejected":"Approved"];
+            const card=document.createElement("div");card.className="request";
+            const heading=document.createElement("div");heading.className="request-header";
+            const title=document.createElement("h3");title.textContent=request.request_type||"Academic Request";
+            const badge=document.createElement("span");badge.className="status "+(approved?"approved":rejected?"rejected":"");badge.textContent=status;
+            heading.append(title,badge);
+            const progress=document.createElement("div");progress.className="progress";
+            progress.innerHTML=stages.map((name,i)=>'<div class="stage '+(i<=stage?"done":"")+'">'+name+'</div>').join("");
+            const details=document.createElement("div");details.className="details";
+            details.textContent="Reference: "+request.request_code+" | Date: "+(request.created_at||"")+"\n"+String(request.description||"");
+            card.append(heading,progress,details);container.append(card);
+        });
+    }catch(error){container.textContent=error.message;}
+}
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+// LOGOUT
+function logout() {
+    localStorage.removeItem("loggedStudent");
+    localStorage.removeItem("spuLoggedIn");
+    localStorage.removeItem("spuToken");
+    localStorage.removeItem("spuStaff");
+    window.location.href = "login.html";
+}
+
+// LOAD
+displayRequests();
+</script>
+
+</body>
+</html>

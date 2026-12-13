@@ -1,0 +1,463 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>New Academic Request</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px Arial;background:#faf9f9;color:#681326}
+
+.side{
+position:fixed;width:300px;height:100vh;
+background:#681326;color:white;padding:25px 15px
+}
+
+.brand{border-bottom:1px solid #873044;padding:5px 10px 22px}
+.brand h2{font:20px Georgia;margin:0 0 5px}
+.brand small{font-size:10px}
+
+nav{margin-top:18px}
+nav div{
+padding:13px;margin:3px 0;border-radius:9px;
+cursor:pointer;font-weight:bold
+}
+nav .active,nav div:hover{background:white;color:#681326}
+
+.account{
+position:absolute;bottom:15px;width:270px;
+border-top:1px solid #873044;padding:15px
+}
+
+.avatar{
+display:inline-grid;place-items:center;width:40px;height:40px;
+border-radius:50%;background:#914052;margin-right:8px
+}
+
+.sign{
+width:100%;padding:10px;margin-top:12px;
+background:#a04455;color:white;border:0;border-radius:8px;
+cursor:pointer
+}
+
+.main{margin-left:300px;padding:40px 5%}
+h1{font:32px Georgia;margin:15px 0 5px}
+.sub{color:#87616b}
+
+.form{
+background:white;padding:28px;border:1px solid #eadfe2;
+border-radius:16px;margin-top:25px
+}
+
+.row{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+
+label{display:block;font-weight:bold;margin:15px 0 7px}
+
+input,select,textarea{
+width:100%;padding:13px;border:1px solid #ddd;border-radius:9px
+}
+
+textarea{height:100px;resize:none}
+
+.types,.priority{display:flex;gap:10px;flex-wrap:wrap}
+
+.types button,.priority button{
+padding:12px 16px;background:white;border:1px solid #ddd;
+border-radius:9px;cursor:pointer
+}
+
+.chosen,.types button:hover,.priority button:hover{
+background:#f8e9ec!important;
+border-color:#bd2945!important;color:#681326
+}
+
+.actions{margin-top:22px}
+
+.submit{
+background:#7d182e;color:white;border:0;
+padding:13px 25px;border-radius:9px;cursor:pointer
+}
+
+.cancel{
+padding:13px 20px;margin-left:8px;
+border:1px solid #ddd;background:white;border-radius:9px;
+cursor:pointer
+}
+
+#msg{font-weight:bold}
+
+@media(max-width:800px){
+.side{width:220px}
+.account{width:190px}
+.main{margin-left:220px;padding:25px 3%}
+.row{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<aside class="side">
+
+<div class="brand">
+<h2>St. Paul's University</h2>
+<small>ACADEMIC WORKFLOW SYSTEM</small>
+</div>
+
+<nav>
+<div onclick="location='index.html'">▦ &nbsp; Dashboard</div>
+<div onclick="location='requests.html'">▤ &nbsp; My Requests</div>
+<div class="active">⊕ &nbsp; New Request</div>
+<div onclick="location='approvals.html'">☑ &nbsp; Approvals</div>
+</nav>
+
+<div class="account">
+<span class="avatar">M</span>
+<b>Mitchelle Mugeni</b><br>
+<small>　mitchellemugeni@gmail.com</small>
+<button class="sign" onclick="logout()">⇥ &nbsp; Sign Out</button>
+</div>
+
+</aside>
+
+<main class="main">
+
+<div onclick="history.back()" style="cursor:pointer">
+← &nbsp; Back
+</div>
+
+<h1>New Academic Request</h1>
+
+<p class="sub">
+Complete the form below to submit your academic request for review.
+</p>
+
+<div class="form">
+
+<div class="row">
+
+<div>
+<label>Full Name *</label>
+<input id="name" value="Mitchelle Mugeni">
+</div>
+
+<div>
+<label>Admission Number *</label>
+<input id="adm" placeholder="e.g. BOBITNRB212925" oninput="identify()">
+</div>
+
+</div>
+
+<label>Programme *</label>
+
+<input id="ps"
+placeholder="🔍 Search programme..."
+oninput="search(programmes,'programme','ps')">
+
+<select id="programme">
+<option>Select Programme</option>
+</select>
+
+<label>School / Department *</label>
+
+<input id="ds"
+placeholder="🔍 Search school or department..."
+oninput="search(depts,'dept','ds')">
+
+<select id="dept">
+<option>Select School / Department</option>
+</select>
+
+<label>Search Course / Unit *</label>
+
+<input id="us"
+placeholder="🔍 Search unit name or code..."
+oninput="search(units,'course','us')">
+
+<select id="course">
+<option>Select Course / Unit</option>
+</select>
+
+<label>Request Type *</label>
+
+<div class="types">
+<button type="button" onclick="pick(this)">Unit Transfer</button>
+<button type="button" onclick="pick(this)">Retake Application</button>
+<button type="button" onclick="pick(this)">Supplementary Examination</button>
+<button type="button" onclick="pick(this)">Deferment of Studies</button>
+<button type="button" onclick="pick(this)">Exemption Request</button>
+</div>
+
+<label>Request Title *</label>
+
+<input id="title" placeholder="Brief title summarising your request">
+
+<label>Description (Optional)</label>
+
+<textarea id="desc"
+placeholder="Provide details about your request (optional)..."></textarea>
+
+<label>Priority</label>
+
+<div class="priority">
+<button type="button" onclick="pick2(this)">Low</button>
+<button type="button" class="chosen" onclick="pick2(this)">Medium</button>
+<button type="button" onclick="pick2(this)">High</button>
+</div>
+
+<label>Supporting Document (Optional)</label>
+
+<input type="file" id="document"
+accept=".pdf,.jpg,.jpeg,.png">
+
+<div class="actions">
+
+<button type="button" class="submit" onclick="submitRequest()">
+⊙ &nbsp; Submit Request
+</button>
+
+<button type="button" class="cancel" onclick="location='requests.html'">
+Cancel
+</button>
+
+</div>
+
+<p id="msg"></p>
+
+</div>
+</main>
+
+<script>
+
+const programmes=[
+"Bachelor of Arts in Community Development",
+"Bachelor of Arts in Counselling Psychology",
+"Bachelor of Arts in Communication",
+"Bachelor of Arts in Peace and Conflict Studies",
+"Bachelor of Arts in Social Work",
+"Bachelor of Arts in Translation Studies",
+"Bachelor of Business Administration and Management",
+"Bachelor of Science in Computing and Information Systems",
+"Bachelor of Commerce",
+"Bachelor of Arts in Criminal Justice and Security Studies",
+"Bachelor of Divinity",
+"Bachelor of Education (Arts)",
+"Bachelor of Education (Early Childhood Development and Education)",
+"Bachelor of Education (Special Needs Education)",
+"Bachelor of Science in Health Systems Management and Economics",
+"Bachelor of Arts in Leadership and Management",
+"Bachelor of Business and Information Technology",
+"Bachelor of Science in Computer Science",
+"Bachelor of Science in Health Records and Information Management",
+"TVET Technical and Vocational Programmes",
+"Virtual Campus Programmes"
+];
+
+const depts=[
+"School of Theology",
+"School of Education and Social Sciences",
+"School of Business and Leadership Studies",
+"School of Health Sciences",
+"School of Communication and Computer Studies",
+"Department of Business",
+"Department of Information Technology",
+"Department of Computer Science",
+"Department of Communication",
+"Department of Journalism",
+"Department of Education",
+"Department of Social Sciences",
+"Department of Theology",
+"Department of Community Development",
+"Department of Counselling Psychology",
+"Department of Health Sciences",
+"Department of Nursing",
+"Department of Clinical Medicine",
+"Department of Health Records",
+"Department of Leadership and Management",
+"Department of Accounting",
+"Department of Finance",
+"Department of Marketing",
+"Department of Human Resource Management",
+"Department of Economics",
+"TVET Institute",
+"TVET Institute - Limuru Campus",
+"TVET Institute - Nairobi Campus",
+"TVET Institute - Nakuru Campus",
+"Board of Postgraduate Studies",
+"Virtual Campus"
+];
+
+const units=[
+"BCS 310 - Database Systems",
+"BCS 320 - Data Structures",
+"BBIT 210 - Programming in Visual Basic",
+"BBIT 220 - Statistics II",
+"BBIT 230 - Financial Accounting",
+"BBIT 240 - Economics",
+"BBIT 250 - Management Accounting",
+"BBIT 260 - Marketing Communications",
+"BBIT 270 - Business Communication",
+"BBIT 280 - Principles of Management",
+"BBIT 290 - Entrepreneurship",
+"BBIT 301 - Systems Analysis and Design",
+"BBIT 302 - Web Design",
+"BBIT 303 - Computer Networks",
+"BBIT 304 - Operating Systems",
+"BBIT 305 - Information Systems",
+"BBIT 306 - Research Methods",
+"BBIT 307 - Database Management",
+"BBIT 308 - Software Engineering",
+"BBIT 309 - Object Oriented Programming",
+"BIT 310 - Human Resource Management",
+"BIT 312 - Strategic Management",
+"BIT 313 - Project Management",
+"BIT 314 - Business Law",
+"BIT 315 - E-Commerce",
+"UCC 310 - Communication Skills",
+"UCC 320 - Academic Writing",
+"UCC 330 - Research and Study Skills"
+];
+
+// Selected request type
+let selectedRequestType = "";
+
+// Fill dropdowns
+function fill(a,id){
+
+    let x=document.getElementById(id);
+
+    let placeholder =
+        id === "programme" ? "Select Programme" :
+        id === "dept" ? "Select School / Department" :
+        "Select Course / Unit";
+
+    x.innerHTML = "";
+
+    let option=document.createElement("option");
+    option.textContent=placeholder;
+    x.appendChild(option);
+
+    a.forEach(v=>{
+        let opt=document.createElement("option");
+        opt.value=v;
+        opt.textContent=v;
+        x.appendChild(opt);
+    });
+}
+
+// Search dropdown options
+function search(a,id,input){
+
+    let q=document.getElementById(input).value.toLowerCase();
+
+    fill(a.filter(v=>v.toLowerCase().includes(q)),id);
+}
+
+// Identify student programme
+function identify(){
+
+    let a=document.getElementById("adm").value.toUpperCase();
+
+    if(a.startsWith("BOBIT")){
+
+        document.getElementById("ps").value =
+        "Bachelor of Business and Information Technology";
+
+        fill(["Bachelor of Business and Information Technology"],"programme");
+
+        document.getElementById("programme").value =
+        "Bachelor of Business and Information Technology";
+
+        document.getElementById("ds").value =
+        "School of Communication and Computer Studies";
+
+        fill(["School of Communication and Computer Studies"],"dept");
+
+        document.getElementById("dept").value =
+        "School of Communication and Computer Studies";
+    }
+}
+
+// Select request type
+function pick(button){
+
+    document.querySelectorAll(".types button").forEach(b=>{
+        b.classList.remove("chosen");
+    });
+
+    button.classList.add("chosen");
+
+    selectedRequestType=button.textContent.trim();
+}
+
+// Select priority
+function pick2(button){
+
+    document.querySelectorAll(".priority button").forEach(b=>{
+        b.classList.remove("chosen");
+    });
+
+    button.classList.add("chosen");
+}
+
+// Submit request
+async function submitRequest(){
+    const msg=document.getElementById("msg");
+    const token=localStorage.getItem("spuToken");
+    if(!token){msg.style.color="red";msg.textContent="Your session has expired. Please log in again.";return;}
+    const programmeValue=document.getElementById("programme").value;
+    const departmentValue=document.getElementById("dept").value;
+    const courseValue=document.getElementById("course").value;
+    const titleValue=document.getElementById("title").value.trim();
+    const description=document.getElementById("desc").value.trim();
+    if(!selectedRequestType||!titleValue||!courseValue||courseValue.startsWith("Select")||!programmeValue||programmeValue.startsWith("Select")||!departmentValue||departmentValue.startsWith("Select")){
+        msg.style.color="red";msg.textContent="Please complete all required fields and select a request type.";return;
+    }
+    const typeMap={
+        "Unit Transfer":"Unit Transfer",
+        "Retake Application":"Unit Retake",
+        "Supplementary Examination":"Supplementary Exam",
+        "Deferment of Studies":"Deferment",
+        "Exemption Request":"Exemption Request"
+    };
+    const priorityButton=document.querySelector(".priority .chosen");
+    const priority=priorityButton?priorityButton.textContent.trim():"Medium";
+    const fullDescription=[
+        "Request title: "+titleValue,
+        "Course / Unit: "+courseValue,
+        "Priority: "+priority,
+        description?"Details: "+description:""
+    ].filter(Boolean).join("\n");
+    const button=document.querySelector(".submit");
+    button.disabled=true;msg.style.color="#681326";msg.textContent="Submitting request...";
+    try{
+        const response=await fetch("/api/requests",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({request_type:typeMap[selectedRequestType]||"Other",description:fullDescription,department:departmentValue,programme:programmeValue})});
+        const data=await response.json();
+        if(!response.ok)throw new Error(data.message||"Request could not be submitted.");
+        msg.style.color="green";msg.textContent="Request submitted successfully. Reference: "+data.requestCode;
+        setTimeout(()=>window.location.href="approvals.html",900);
+    }catch(error){button.disabled=false;msg.style.color="red";msg.textContent=error.message;}
+}
+// Logout
+function logout(){
+    ["spuLoggedIn","spuToken","spuStaff","loggedStudent"].forEach(key=>localStorage.removeItem(key));
+    location="login.html";
+}
+
+// Initial dropdown loading and authenticated student details
+fill(programmes,"programme");
+fill(depts,"dept");
+fill(units,"course");
+try{
+ const student=JSON.parse(localStorage.getItem("loggedStudent")||"{}");
+ if(student.name){document.getElementById("name").value=student.name;document.getElementById("accountName").textContent=student.name;document.getElementById("accountAvatar").textContent=student.name.charAt(0).toUpperCase();}
+ if(student.email)document.getElementById("accountEmail").textContent=student.email;
+ if(student.adm){document.getElementById("adm").value=student.adm;identify();}
+ if(student.programme){document.getElementById("ps").value=student.programme;fill([student.programme],"programme");document.getElementById("programme").value=student.programme;}
+ if(student.department){document.getElementById("ds").value=student.department;fill([student.department],"dept");document.getElementById("dept").value=student.department;}
+}catch(e){}
+
+</script>
+
+</body>
+</html>

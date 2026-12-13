@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>My Academic Requests</title>
+
+<script>
+if(!localStorage.getItem("spuToken")) {
+    location="login.html";
+}
+</script>
+
+<style>
+
+*{
+box-sizing:border-box
+}
+
+body{
+margin:0;
+font:14px Arial;
+background:#faf9f9;
+color:#681326
+}
+
+/* SIDEBAR */
+
+.side{
+position:fixed;
+width:300px;
+height:100vh;
+background:#681326;
+color:white;
+padding:25px 15px
+}
+
+.brand{
+border-bottom:1px solid #873044;
+padding:5px 10px 22px
+}
+
+.brand h2{
+font:20px Georgia;
+margin:0 0 5px
+}
+
+.brand small{
+font-size:10px
+}
+
+nav{
+margin-top:18px
+}
+
+nav div{
+padding:13px;
+margin:3px 0;
+border-radius:9px;
+cursor:pointer;
+font-weight:bold
+}
+
+nav .active,
+nav div:hover{
+background:white;
+color:#681326
+}
+
+.account{
+position:absolute;
+bottom:15px;
+width:270px;
+border-top:1px solid #873044;
+padding:15px
+}
+
+.user{
+display:flex;
+gap:10px;
+align-items:center
+}
+
+.avatar{
+display:grid;
+place-items:center;
+width:40px;
+height:40px;
+border-radius:50%;
+background:#914052
+}
+
+.user small{
+font-size:10px;
+color:#ddd
+}
+
+.sign{
+width:100%;
+padding:10px;
+margin-top:12px;
+background:#a04455;
+color:white;
+border:0;
+border-radius:8px;
+cursor:pointer
+}
+
+
+/* MAIN */
+
+.main{
+margin-left:300px;
+padding:40px 4%;
+min-width:1000px
+}
+
+.head{
+display:flex;
+justify-content:space-between;
+align-items:center
+}
+
+h1{
+font:38px Georgia;
+margin:12px 0 5px
+}
+
+.sub{
+color:#765d65
+}
+
+.new{
+background:#7d182e;
+color:white;
+border:0;
+padding:14px 20px;
+border-radius:10px;
+font-weight:bold;
+cursor:pointer
+}
+
+
+/* RECENT REQUESTS */
+
+.recent{
+background:white;
+border:1px solid #eadfe2;
+border-radius:20px;
+padding:28px;
+margin-top:30px
+}
+
+.recentHead{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:18px
+}
+
+.recent h2{
+font:25px Georgia;
+margin:0
+}
+
+.more{
+color:#7d182e;
+font-weight:bold;
+font-size:12px
+}
+
+.req{
+padding:15px 10px;
+border-bottom:1px solid #eee;
+display:flex;
+justify-content:space-between;
+align-items:center
+}
+
+.req:last-child{
+border-bottom:0
+}
+
+.req b{
+font-size:15px;
+color:#222
+}
+
+.req p{
+margin:6px 0 0;
+color:#765d65;
+font-size:12px
+}
+
+
+/* FILTERS */
+
+.filters{
+background:white;
+padding:18px;
+border:1px solid #eadfe2;
+border-radius:15px;
+margin:30px 0;
+display:flex;
+gap:12px
+}
+
+.filters input{
+flex:1
+}
+
+.filters input,
+.filters select{
+padding:13px;
+border:1px solid #ddd;
+border-radius:9px;
+font-size:14px
+}
+
+.filters select{
+width:190px;
+background:white
+}
+
+
+/* TABLE */
+
+.tablebox{
+background:white;
+border:1px solid #eadfe2;
+border-radius:15px;
+overflow:hidden
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+table-layout:fixed
+}
+
+th,
+td{
+padding:16px 18px;
+border-bottom:1px solid #eee;
+text-align:left;
+white-space:nowrap;
+overflow:hidden;
+text-overflow:ellipsis
+}
+
+th{
+background:#f8f4f5;
+color:#87616b;
+font-size:12px
+}
+
+th:nth-child(1){width:20%}
+th:nth-child(2){width:17%}
+th:nth-child(3){width:20%}
+th:nth-child(4){width:9%}
+th:nth-child(5){width:13%}
+th:nth-child(6){width:13%}
+th:nth-child(7){width:5%}
+
+.status{
+padding:7px 10px;
+border-radius:15px;
+background:#eef4fa;
+color:#31577e
+}
+
+.review{
+background:#fff4d8;
+color:#d87900
+}
+
+.approved{
+background:#e5fff5;
+color:#07966d
+}
+
+.rejected{
+background:#ffe9ed;
+color:#e21c45
+}
+
+.priority{
+font-weight:bold
+}
+
+.high{
+color:#ed1645
+}
+
+.medium{
+color:#e07a00
+}
+
+.low{
+color:#527096
+}
+
+.eye{
+border:0;
+background:white;
+color:#bd2945;
+font-size:19px;
+cursor:pointer
+}
+
+tr:hover{
+background:#fffafa
+}
+
+
+/* ============================= */
+/* REQUEST DETAILS POPUP */
+/* ============================= */
+
+.modal{
+display:none;
+position:fixed;
+z-index:1000;
+left:0;
+top:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,.50);
+align-items:center;
+justify-content:center
+}
+
+.modal.show{
+display:flex
+}
+
+.modalBox{
+width:840px;
+max-width:90%;
+background:white;
+border-radius:22px;
+overflow:hidden;
+box-shadow:0 15px 50px rgba(0,0,0,.25);
+animation:popup .2s ease-out
+}
+
+@keyframes popup{
+from{
+transform:scale(.95);
+opacity:0
+}
+to{
+transform:scale(1);
+opacity:1
+}
+}
+
+
+/* MODAL HEADER */
+
+.modalHeader{
+background:#7d182e;
+color:white;
+padding:25px 30px;
+display:flex;
+justify-content:space-between;
+align-items:center
+}
+
+.modalHeader small{
+display:block;
+font-size:12px;
+letter-spacing:.5px;
+margin-bottom:5px;
+opacity:.85
+}
+
+.modalHeader h2{
+font:27px Georgia;
+margin:0;
+text-transform:none
+}
+
+.close{
+font-size:30px;
+font-weight:normal;
+cursor:pointer;
+line-height:1
+}
+
+.close:hover{
+opacity:.7
+}
+
+
+/* MODAL BODY */
+
+.modalBody{
+padding:30px
+}
+
+.modalBody h3{
+font:21px Georgia;
+margin:0 0 22px;
+color:#681326
+}
+
+
+/* APPROVAL PROGRESS */
+
+.progress{
+display:flex;
+align-items:flex-start;
+margin-bottom:28px;
+width:100%
+}
+
+.step{
+flex:1;
+text-align:center;
+position:relative
+}
+
+.step:not(:last-child):after{
+content:"";
+position:absolute;
+top:15px;
+left:50%;
+width:100%;
+height:2px;
+background:#d8a2ad;
+z-index:0
+}
+
+.circle{
+width:40px;
+height:40px;
+border-radius:50%;
+background:#eee;
+color:#999;
+display:grid;
+place-items:center;
+margin:auto;
+position:relative;
+z-index:1;
+font-size:20px;
+font-weight:bold
+}
+
+.step.completed .circle{
+background:#7d182e;
+color:white
+}
+
+.step.current .circle{
+background:#fff4d8;
+color:#d87900;
+border:2px solid #d87900
+}
+
+.step.completed:not(:last-child):after{
+background:#7d182e
+}
+
+.stepLabel{
+display:block;
+margin-top:10px;
+font-size:12px;
+color:#765d65
+}
+
+
+/* INFORMATION */
+
+.infoGrid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:22px 45px;
+margin-top:15px
+}
+
+.infoItem{
+display:flex;
+align-items:center;
+gap:13px
+}
+
+.infoIcon{
+width:40px;
+height:40px;
+border-radius:10px;
+background:#f5e8eb;
+color:#bd2945;
+display:grid;
+place-items:center;
+font-size:19px;
+flex-shrink:0
+}
+
+.infoItem small{
+display:block;
+color:#87616b;
+margin-bottom:4px
+}
+
+.infoItem strong{
+font-size:16px;
+color:#2d2023
+}
+
+
+/* DESCRIPTION */
+
+.description{
+margin-top:28px
+}
+
+.description label{
+display:block;
+font-size:13px;
+color:#87616b;
+letter-spacing:.5px;
+margin-bottom:7px
+}
+
+.descriptionBox{
+background:#faf7f8;
+border:1px solid #eadfe2;
+border-radius:14px;
+padding:18px;
+color:#33282b;
+min-height:55px
+}
+
+
+/* RESPONSIVE */
+
+@media(max-width:900px){
+
+.side{
+width:230px
+}
+
+.main{
+margin-left:230px;
+min-width:800px
+}
+
+.account{
+width:200px
+}
+
+.modalBox{
+width:90%
+}
+
+}
+
+</style>
+</head>
+
+
+<body>
+
+
+<!-- SIDEBAR -->
+
+<aside class="side">
+
+<div class="brand">
+<h2>St. Paul's University</h2>
+<small>ACADEMIC WORKFLOW SYSTEM</small>
+</div>
+
+<nav>
+
+<div onclick="location='index.html'">
+▦ &nbsp; Dashboard
+</div>
+
+<div class="active">
+▤ &nbsp; My Requests
+</div>
+
+<div onclick="location='new-request.html'">
+⊕ &nbsp; New Request
+</div>
+
+<div>
+☑ &nbsp; Approvals
+</div>
+
+<div onclick="location='curriculum.html'">
+▣ &nbsp; Curriculum Review
+</div>
+
+<div>
+▥ &nbsp; Reports
+</div>
+
+<div>
+▤ &nbsp; Audit Trail
+</div>
+
+</nav>
+
+
+<div class="account">
+
+<div class="user">
+
+<div class="avatar" id="avatar">
+S
+</div>
+
+<div>
+<b id="studentName">Student</b>
+<br>
+<small id="studentLevel">Student</small>
+</div>
+
+</div>
+
+<button class="sign" onclick="logout()">
+⇥ &nbsp; Sign Out
+</button>
+
+</div>
+
+</aside>
+
+
+
+<!-- MAIN -->
+
+<main class="main">
+
+
+<div class="head">
+
+<div>
+
+<div onclick="history.back()" style="cursor:pointer">
+← &nbsp; Back
+</div>
+
+<h1>My Academic Requests</h1>
+
+<p class="sub">
+View and track all your submitted academic requests.
+</p>
+
+</div>
+
+
+<button class="new" onclick="location='new-request.html'">
+⊕ &nbsp; New Request
+</button>
+
+</div>
+
+
+
+<!-- RECENT REQUESTS -->
+
+<div class="recent">
+
+<div class="recentHead">
+
+<h2>
+Recent Academic Requests
+</h2>
+
+<span class="more">
+Showing latest requests
+</span>
+
+</div><div id="recentLive"></div>
+</div>
+
+</div>
+
+</div>
+
+
+
+<!-- FILTERS -->
+
+<div class="filters">
+
+<input
+id="search"
+placeholder="⌕  Search by title or admission number..."
+oninput="filterTable()"
+>
+
+
+<select id="statusFilter" onchange="filterTable()">
+
+<option value="">
+All Statuses
+</option>
+
+<option>Submitted</option>
+<option>HOD Review</option>
+<option>Dean Review</option>
+<option>Registrar Review</option>
+<option>Approved</option>
+<option>Rejected</option>
+
+</select>
+
+
+<select id="typeFilter" onchange="filterTable()">
+
+<option value="">
+All Types
+</option>
+
+<option>Unit Transfer</option>
+<option>Retake Application</option>
+<option>Supplementary Examination</option>
+<option>Deferment of Studies</option>
+<option>Exemption Request</option>
+
+</select>
+
+</div>
+
+
+
+<!-- REQUEST TABLE -->
+
+<div class="tablebox">
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>TITLE</th>
+<th>TYPE</th>
+<th>DEPARTMENT</th>
+<th>PRIORITY</th>
+<th>STATUS</th>
+<th>SUBMITTED</th>
+<th></th>
+
+</tr>
+
+</thead>
+
+
+<tbody id="rows">
+
+
+<tr>
+
+<td>Unit Transfer</td>
+<td>Unit Transfer</td>
+<td>Business & Information Technology</td>
+
+<td class="priority high">
+High
+</td>
+
+<td>
+<span class="status">
+Submitted
+</span>
+</td>
+
+<td>
+07 Sept 2026
+</td>
+
+<td>
+<button class="eye" onclick="showRequest(this)">
+◉
+</button>
+</td>
+
+</tr>
+
+
+
+<tr>
+
+<td>Unit Transfer</td>
+<td>Unit Transfer</td>
+<td>Business & Information Technology</td>
+
+<td class="priority medium">
+Medium
+</td>
+
+<td>
+<span class="status">
+Submitted
+</span>
+</td>
+
+<td>
+07 Sept 2026
+</td>
+
+<td>
+<button class="eye" onclick="showRequest(this)">
+◉
+</button>
+</td>
+
+</tr>
+
+
+
+<tr>
+
+<td>
+Transfer from DBT 310 to DBT 320
+</td>
+
+<td>
+Unit Transfer
+</td>
+
+<td>
+Business & Information Technology
+</td>
+
+<td class="priority high">
+High
+</td>
+
+<td>
+<span class="status review">
+HOD Review
+</span>
+</td>
+
+<td>
+07 Sept 2026
+</td>
+
+<td>
+<button class="eye" onclick="showRequest(this)">
+◉
+</button>
+</td>
+
+</tr>
+
+
+
+<tr>
+
+<td>
+Supplementary Exam — Statistics II
+</td>
+
+<td>
+Supplementary Examination
+</td>
+
+<td>
+Business & Information Technology
+</td>
+
+<td class="priority medium">
+Medium
+</td>
+
+<td>
+<span class="status">
+Submitted
+</span>
+</td>
+
+<td>
+07 Sept 2026
+</td>
+
+<td>
+<button class="eye" onclick="showRequest(this)">
+◉
+</button>
+</td>
+
+</tr>
+
+
+
+<tr>
+
+<td>
+Deferment of Studies — Semester 2
+</td>
+
+<td>
+Deferment of Studies
+</td>
+
+<td>
+Computer Science
+</td>
+
+<td class="priority high">
+High
+</td>
+
+<td>
+<span class="status review">
+Dean Review
+</span>
+</td>
+
+<td>
+07 Sept 2026
+</td>
+
+<td>
+<button class="eye" onclick="showRequest(this)">
+◉
+</button>
+</td>
+
+</tr>
+
+
+
+<tr>
+
+<td>
+Retake — Financial Accounting
+</td>
+
+<td>
+Retake Application
+</td>
+
+<td>
+Business & Information Technology
+</td>
+
+<td class="priority medium">
+Medium
+</td>
+
+<td>
+<span class="status approved">
+Approved
+</span>
+</td>
+
+<td>
+07 Sept 2026
+</td>
+
+<td>
+<button class="eye" onclick="showRequest(this)">
+◉
+</button>
+</td>
+
+</tr>
+
+
+
+<tr>
+
+<td>
+Exemption — Introduction
+</td>
+
+<td>
+Exemption Request
+</td>
+
+<td>
+Education
+</td>
+
+<td class="priority low">
+Low
+</td>
+
+<td>
+<span class="status review">
+Registrar Review
+</span>
+</td>
+
+<td>
+07 Sept 2026
+</td>
+
+<td>
+<button class="eye" onclick="showRequest(this)">
+◉
+</button>
+</td>
+
+</tr>
+
+
+
+<tr>
+
+<td>
+Transfer to Data Structures II
+</td>
+
+<td>
+Unit Transfer
+</td>
+
+<td>
+Computer Science
+</td>
+
+<td class="priority medium">
+Medium
+</td>
+
+<td>
+<span class="status">
+Submitted
+</span>
+</td>
+
+<td>
+07 Sept 2026
+</td>
+
+<td>
+<button class="eye" onclick="showRequest(this)">
+◉
+</button>
+</td>
+
+</tr>
+
+
+
+<tr>
+
+<td>
+Supplementary — Economics
+</td>
+
+<td>
+Supplementary Examination
+</td>
+
+<td>
+Business & Information Technology
+</td>
+
+<td class="priority medium">
+Medium
+</td>
+
+<td>
+<span class="status rejected">
+Rejected
+</span>
+</td>
+
+<td>
+07 Sept 2026
+</td>
+
+<td>
+<button class="eye" onclick="showRequest(this)">
+◉
+</button>
+</td>
+
+</tr>
+
+
+
+<tr>
+
+<td>
+Deferment — Personal Reasons
+</td>
+
+<td>
+Deferment of Studies
+</td>
+
+<td>
+Theology & Religious Studies
+</td>
+
+<td class="priority high">
+High
+</td>
+
+<td>
+<span class="status review">
+Dean Review
+</span>
+</td>
+
+<td>
+07 Sept 2026
+</td>
+
+<td>
+<button class="eye" onclick="showRequest(this)">
+◉
+</button>
+</td>
+
+</tr>
+
+
+</tbody>
+
+</table>
+
+</div>
+
+</main>
+
+
+
+<!-- ============================= -->
+<!-- REQUEST DETAILS MODAL -->
+<!-- ============================= -->
+
+<div class="modal" id="requestModal">
+
+<div class="modalBox">
+
+
+<!-- HEADER -->
+
+<div class="modalHeader">
+
+<div>
+
+<small id="modalType">
+UNIT TRANSFER
+</small>
+
+<h2 id="modalTitle">
+Unit Transfer
+</h2>
+
+</div>
+
+<div class="close" onclick="closeModal()">
+×
+</div>
+
+</div>
+
+
+
+<!-- BODY -->
+
+<div class="modalBody">
+
+
+<h3>
+Approval Progress
+</h3>
+
+
+<!-- PROGRESS -->
+
+<div class="progress">
+
+
+<div class="step completed" id="step1">
+
+<div class="circle">
+✓
+</div>
+
+<span class="stepLabel">
+Submitted
+</span>
+
+</div>
+
+
+
+<div class="step" id="step2">
+
+<div class="circle">
+✓
+</div>
+
+<span class="stepLabel">
+HOD Review
+</span>
+
+</div>
+
+
+
+<div class="step" id="step3">
+
+<div class="circle">
+✓
+</div>
+
+<span class="stepLabel">
+Dean Review
+</span>
+
+</div>
+
+
+
+<div class="step" id="step4">
+
+<div class="circle">
+✓
+</div>
+
+<span class="stepLabel">
+Registrar Review
+</span>
+
+</div>
+
+
+
+<div class="step" id="step5">
+
+<div class="circle">
+✓
+</div>
+
+<span class="stepLabel">
+Approved
+</span>
+
+</div>
+
+
+</div>
+
+
+
+<!-- INFORMATION -->
+
+<div class="infoGrid">
+
+
+<div class="infoItem">
+
+<div class="infoIcon">
+♙
+</div>
+
+<div>
+
+<small>
+Student
+</small>
+
+<strong id="modalStudent">
+Student
+</strong>
+
+</div>
+
+</div>
+
+
+
+<div class="infoItem">
+
+<div class="infoIcon">
+▤
+</div>
+
+<div>
+
+<small>
+Department
+</small>
+
+<strong id="modalDepartment">
+Business & Information Technology
+</strong>
+
+</div>
+
+</div>
+
+
+
+<div class="infoItem">
+
+<div class="infoIcon">
+▧
+</div>
+
+<div>
+
+<small>
+Programme
+</small>
+
+<strong id="modalProgramme">
+Business & Information Technology
+</strong>
+
+</div>
+
+</div>
+
+
+
+<div class="infoItem">
+
+<div class="infoIcon">
+□
+</div>
+
+<div>
+
+<small>
+Submitted
+</small>
+
+<strong id="modalDate">
+07 Sept 2026
+</strong>
+
+</div>
+
+</div>
+
+
+</div>
+
+
+
+<!-- DESCRIPTION -->
+
+<div class="description">
+
+<label>
+DESCRIPTION
+</label>
+
+<div class="descriptionBox" id="modalDescription">
+No description provided.
+</div>
+
+</div>
+
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<script>
+
+/* ============================= */
+/* STUDENT INFORMATION */
+/* ============================= */
+
+const studentData =
+localStorage.getItem("loggedStudent");
+
+if(studentData){
+
+const student =
+JSON.parse(studentData);
+
+const name =
+student.name || "Student";
+
+document.getElementById("studentName").textContent =
+name;
+
+document.getElementById("studentLevel").textContent =
+student.level || "Student";
+
+document.getElementById("avatar").textContent =
+name.charAt(0).toUpperCase();
+
+}
+
+
+
+
+async function loadRequests(){
+ const tbody=document.getElementById("rows");
+ tbody.innerHTML='<tr><td colspan="7">Loading your requests...</td></tr>';
+ const token=localStorage.getItem("spuToken");
+ try{
+  const response=await fetch("/api/requests",{headers:{Authorization:"Bearer "+token}});
+  const data=await response.json();if(!response.ok)throw Error(data.message||"Could not load requests.");
+  tbody.innerHTML="";
+  const rows=data.requests||[];
+  if(!rows.length){tbody.innerHTML='<tr><td colspan="7">No requests submitted yet.</td></tr>';return;}
+  rows.forEach(r=>{
+   const tr=document.createElement("tr");tr.dataset.description=r.description||"";
+   const date=r.created_at?new Date(r.created_at).toLocaleDateString("en-GB"):"";
+   const title=(r.description||"").split("\n")[0].replace(/^Request title:\s*/i,"")||r.request_type;
+   const values=[title,r.request_type,r.department||"—","—",r.status,date];
+   values.forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.append(td);});
+   const action=document.createElement("td"),button=document.createElement("button");button.className="eye";button.textContent="View";button.onclick=function(){showRequest(this);};action.append(button);tr.append(action);tbody.append(tr);
+  });
+ }catch(error){tbody.innerHTML='<tr><td colspan="7">'+error.message+'</td></tr>';}
+}
+
+/* ============================= */
+/* FILTER TABLE */
+/* ============================= */
+
+function filterTable(){
+
+let q =
+document.getElementById("search").value.toLowerCase();
+
+let status =
+document.getElementById("statusFilter").value.toLowerCase();
+
+let type =
+document.getElementById("typeFilter").value.toLowerCase();
+
+
+document.querySelectorAll("#rows tr").forEach(row => {
+
+let text =
+row.innerText.toLowerCase();
+
+let okSearch =
+text.includes(q);
+
+let okStatus =
+!status || text.includes(status);
+
+let okType =
+!type || text.includes(type);
+
+row.style.display =
+okSearch && okStatus && okType
+? ""
+: "none";
+
+});
+
+}
+
+
+/* ============================= */
+/* SHOW REQUEST MODAL */
+/* ============================= */
+
+function showRequest(btn){
+
+const row =
+btn.closest("tr");
+
+const title =
+row.cells[0].innerText.trim();
+
+const type =
+row.cells[1].innerText.trim();
+
+const department =
+row.cells[2].innerText.trim();
+
+const status =
+row.cells[4].innerText.trim();
+
+const date =
+row.cells[5].innerText.trim();
+
+
+/* STUDENT */
+
+let student =
+localStorage.getItem("loggedStudent");
+
+let studentName =
+"Student";
+
+let admission =
+"";
+
+
+if(student){
+
+student =
+JSON.parse(student);
+
+studentName =
+student.name || "Student";
+
+admission =
+student.adm || "";
+
+}
+
+
+/* HEADER */
+
+document.getElementById("modalType").innerText =
+type.toUpperCase();
+
+document.getElementById("modalTitle").innerText =
+title;
+
+
+/* STUDENT */
+
+document.getElementById("modalStudent").innerText =
+studentName +
+(admission ? " (" + admission + ")" : "");
+
+
+/* DEPARTMENT */
+
+document.getElementById("modalDepartment").innerText =
+department;
+
+
+/* PROGRAMME */
+
+document.getElementById("modalProgramme").innerText =
+student.programme || "Business & Information Technology";
+
+
+/* DATE */
+
+document.getElementById("modalDate").innerText =
+date;
+
+
+/* DESCRIPTION */
+
+document.getElementById("modalDescription").innerText =
+row.dataset.description || "No description provided.";
+
+
+/* APPROVAL PROGRESS */
+
+updateProgress(status);
+
+
+/* OPEN MODAL */
+
+document.getElementById("requestModal")
+.classList.add("show");
+
+}
+
+
+/* ============================= */
+/* UPDATE APPROVAL PROGRESS */
+/* ============================= */
+
+function updateProgress(status){
+
+const steps = [
+document.getElementById("step1"),
+document.getElementById("step2"),
+document.getElementById("step3"),
+document.getElementById("step4"),
+document.getElementById("step5")
+];
+
+
+/* RESET */
+
+steps.forEach(step => {
+
+step.classList.remove("completed");
+step.classList.remove("current");
+
+});
+
+
+let current = 0;
+
+const s =
+status.toLowerCase();
+
+
+if(s.includes("submitted")){
+current = 0;
+}
+
+else if(s.includes("hod")){
+current = 1;
+}
+
+else if(s.includes("dean")){
+current = 2;
+}
+
+else if(s.includes("registrar")){
+current = 3;
+}
+
+else if(s.includes("approved")){
+current = 4;
+}
+
+else if(s.includes("rejected")){
+current = 4;
+}
+
+
+/* COMPLETED STEPS */
+
+for(let i=0;i<=current;i++){
+
+steps[i].classList.add("completed");
+
+}
+
+
+/* CURRENT STEP */
+
+if(!s.includes("approved") &&
+!s.includes("rejected")){
+
+steps[current].classList.remove("completed");
+steps[current].classList.add("current");
+
+}
+
+}
+
+
+/* ============================= */
+/* CLOSE MODAL */
+/* ============================= */
+
+function closeModal(){
+
+document.getElementById("requestModal")
+.classList.remove("show");
+
+}
+
+
+/* CLICK OUTSIDE MODAL */
+
+document.getElementById("requestModal")
+.addEventListener("click",function(e){
+
+if(e.target === this){
+
+closeModal();
+
+}
+
+});
+
+
+/* ESCAPE KEY */
+
+document.addEventListener("keydown",function(e){
+
+if(e.key === "Escape"){
+
+closeModal();
+
+}
+
+});
+
+
+/* ============================= */
+/* LOGOUT */
+/* ============================= */
+
+function logout(){
+
+localStorage.removeItem("loggedStudent");
+localStorage.removeItem("spuLoggedIn");
+localStorage.removeItem("spuToken");
+localStorage.removeItem("spuStaff");
+
+location="login.html";
+
+}
+
+loadRequests();
+
+</script>
+
+</body>
+</html>

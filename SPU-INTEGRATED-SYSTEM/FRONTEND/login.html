@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>SPU Student Portal</title>
+
+<style>
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    height:100vh;
+    font-family:Arial,sans-serif;
+    background:url("assets/campus.jpg") center/cover no-repeat;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.box{
+    width:480px;
+    max-height:95vh;
+    overflow-y:auto;
+    background:#902832;
+    padding:25px;
+    border-radius:18px;
+    text-align:center;
+    color:white;
+    box-shadow:0 5px 25px #0008;
+}
+
+.logo{
+    width:100%;
+    height:80px;
+    object-fit:contain;
+    background:#681326;
+    border-radius:10px;
+}
+
+h2{
+    color:#ffe58a;
+    margin:12px;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin:6px 0;
+    border:0;
+    border-radius:8px;
+    font-size:14px;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    border:0;
+    border-radius:8px;
+    background:#fff3a6;
+    color:#902832;
+    font-weight:bold;
+    cursor:pointer;
+    margin-top:8px;
+}
+
+button:hover{
+    background:#ffe477;
+}
+
+a{
+    color:#ffe58a;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.hide{
+    display:none;
+}
+
+.remember{
+    display:block;
+    text-align:left;
+    margin:8px 0;
+    font-size:14px;
+}
+
+.remember input{
+    width:auto;
+    margin-right:6px;
+}
+
+#msg,
+#rmsg,
+#fmsg{
+    color:#ffe58a;
+    min-height:20px;
+}
+
+.search-label{
+    text-align:left;
+    margin-top:10px;
+    font-weight:bold;
+    color:#ffe58a;
+}
+
+.search-help{
+    font-size:12px;
+    color:#ffe58a;
+    text-align:left;
+    margin:3px 0 6px;
+}
+
+#programResults,
+#forgotProgramResults{
+    background:white;
+    border-radius:8px;
+    max-height:220px;
+    overflow-y:auto;
+    text-align:left;
+    margin-top:4px;
+}
+
+.program-item{
+    padding:10px;
+    border-bottom:1px solid #ddd;
+    cursor:pointer;
+    color:#333;
+    font-size:13px;
+}
+
+.program-item:hover{
+    background:#f5e8b0;
+}
+
+.program-category{
+    display:inline-block;
+    background:#902832;
+    color:white;
+    padding:3px 6px;
+    border-radius:4px;
+    font-size:10px;
+    margin-right:6px;
+}
+
+#selectedProgram,
+#forgotSelectedProgram{
+    display:none;
+    background:#fff3a6;
+    color:#681326;
+    padding:12px;
+    border-radius:8px;
+    margin-top:8px;
+    text-align:left;
+    font-size:13px;
+    font-weight:bold;
+}
+
+#selectedProgram span,
+#forgotSelectedProgram span{
+    display:block;
+    margin-top:4px;
+}
+
+.clearProgram{
+    background:#681326;
+    color:white;
+    padding:6px;
+    width:auto;
+    float:right;
+    margin:0;
+    font-size:11px;
+}
+
+.no-results{
+    padding:12px;
+    color:#777;
+    text-align:center;
+    font-size:13px;
+}
+
+.password-box{
+    position:relative;
+}
+
+.password-box input{
+    padding-right:70px;
+}
+
+.show-password{
+    position:absolute;
+    right:8px;
+    top:6px;
+    width:auto;
+    margin:0;
+    padding:9px;
+    background:transparent;
+    color:#902832;
+    font-size:12px;
+}
+
+.back-link{
+    margin-top:15px;
+}
+
+footer{
+    background:#123765;
+    margin:18px -25px -25px;
+    padding:7px;
+    border-radius:0 0 18px 18px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+
+<img src="assets/logo.png" class="logo">
+
+<!-- ================= LOGIN ================= -->
+
+<div id="login">
+
+<h2>Welcome to the Student Portal</h2>
+
+<input
+    id="adm"
+    placeholder="👤 Admission Number"
+>
+
+<div class="password-box">
+    <input
+        id="pass"
+        type="password"
+        placeholder="🔒 Password"
+    >
+
+    <button
+        type="button"
+        class="show-password"
+        onclick="toggleLoginPassword()"
+    >
+        Show
+    </button>
+</div>
+
+<label class="remember">
+<input type="checkbox" id="remember">
+Remember me
+</label>
+
+<button onclick="doLogin()">
+Log In
+</button>
+
+
+
+<p>
+New student?
+<a onclick="showRegister()">Create Account</a>
+</p>
+
+<p id="msg"></p>
+
+</div>
+
+
+<!-- ================= FORGOT PASSWORD ================= -->
+
+<div id="forgot" class="hide">
+
+<h2>Reset Password</h2>
+
+<p style="font-size:13px;">
+Enter your admission number and select your programme to reset your password.
+</p>
+
+<input
+    id="forgotAdm"
+    placeholder="👤 Admission Number"
+>
+
+<div class="search-label">
+Programme
+</div>
+
+<div class="search-help">
+Search your programme, then click it to select it.
+</div>
+
+<input
+    id="forgotSearch"
+    placeholder="🔍 Search your programme..."
+    autocomplete="off"
+    oninput="searchForgotPrograms()"
+>
+
+<div id="forgotProgramResults"></div>
+
+<div id="forgotSelectedProgram">
+
+<button
+    type="button"
+    class="clearProgram"
+    onclick="clearForgotProgram()"
+>
+Change
+</button>
+
+Selected programme:
+
+<span id="forgotSelectedText"></span>
+
+</div>
+
+<div class="password-box">
+    <input
+        id="newPassword"
+        type="password"
+        placeholder="🔒 New Password"
+    >
+
+    <button
+        type="button"
+        class="show-password"
+        onclick="toggleResetPassword()"
+    >
+        Show
+    </button>
+</div>
+
+<input
+    id="confirmPassword"
+    type="password"
+    placeholder="🔒 Confirm New Password"
+>
+
+<button onclick="resetPassword()">
+Reset Password
+</button>
+
+<p id="fmsg"></p>
+
+<p class="back-link">
+<a onclick="showLogin()">← Back to Login</a>
+</p>
+
+</div>
+
+
+<!-- ================= REGISTER ================= -->
+
+<div id="register" class="hide">
+
+<h2>Create Student Account</h2>
+
+<input
+    id="name"
+    placeholder="Full Name"
+>
+
+<input
+    id="remail"
+    type="email"
+    placeholder="Student Email Address"
+    autocomplete="email"
+>
+
+<input
+    id="radm"
+    placeholder="Admission Number"
+>
+
+<div class="search-label">
+Programme
+</div>
+
+<div class="search-help">
+Search your programme, then click it to select it.
+</div>
+
+<input
+    id="search"
+    placeholder="🔍 Search e.g. BBIT, MBA, Computer Science, Theology..."
+    autocomplete="off"
+    oninput="searchPrograms()"
+>
+
+<div id="programResults"></div>
+
+<div id="selectedProgram">
+
+<button
+    type="button"
+    class="clearProgram"
+    onclick="clearProgram()"
+>
+Change
+</button>
+
+Selected programme:
+
+<span id="selectedText"></span>
+
+</div>
+
+<div class="password-box">
+    <input
+        id="rpass"
+        type="password"
+        placeholder="🔒 Create Password"
+    >
+
+    <button
+        type="button"
+        class="show-password"
+        onclick="toggleRegisterPassword()"
+    >
+        Show
+    </button>
+</div>
+
+<button onclick="createAccount()">
+Create Account
+</button>
+
+<p>
+Already have an account?
+<a onclick="showLogin()">Login</a>
+</p>
+
+<p id="rmsg"></p>
+
+</div>
+
+
+<footer>
+2026 © Designed by <b>Mitchelle Mugeni</b>
+</footer>
+
+</div>
+
+
+<script>
+
+/* =========================================================
+   ST. PAUL'S UNIVERSITY PROGRAMMES
+========================================================= */
+
+const programs = [
+
+/* PHD */
+
+["PhD","Doctor of Philosophy in Theology"],
+["PhD","Doctor of Philosophy in Business Administration and Management"],
+["PhD","Doctor of Philosophy in Communication Studies"],
+["PhD","Doctor of Philosophy in Development Studies"],
+
+/* MASTERS */
+
+["Masters","Master of Arts in Islam and Christian - Muslim Relations"],
+["Masters","Master of Arts in Counselling Psychology"],
+["Masters","Master of Arts in Communication Studies"],
+["Masters","Master of Arts in Sociology"],
+["Masters","Master of Arts in Transformational Leadership"],
+["Masters","Master of Business Administration"],
+["Masters","Master of Development Studies"],
+["Masters","Master of Education in Early Childhood Studies"],
+["Masters","Master of Public Administration and Policy"],
+["Masters","Master of Science in Informatics"],
+["Masters","Masters in Theology"],
+
+/* POST GRADUATE */
+
+["Post-Graduate Diploma","Post-Graduate Diploma in Higher Education Pedagogy"],
+
+/* DEGREE / UNDERGRADUATE */
+
+["Degree","Bachelor of Arts in Community Development"],
+["Degree","Bachelor of Arts in Counselling Psychology"],
+["Degree","Bachelor of Arts in Communication"],
+["Degree","Bachelor of Arts in Peace and Conflict Studies"],
+["Degree","Bachelor of Arts in Social Work"],
+["Degree","Bachelor of Arts in Translation Studies"],
+["Degree","Bachelor of Business Administration and Management"],
+["Degree","Bachelor of Science in Computing and Information Systems"],
+["Degree","Bachelor of Commerce"],
+["Degree","Bachelor of Arts in Criminal Justice and Security Studies"],
+["Degree","Bachelor of Divinity"],
+["Degree","Bachelor of Education (Arts)"],
+["Degree","Bachelor of Education (Early Childhood Development and Education)"],
+["Degree","Bachelor of Education (Special Needs Education)"],
+["Degree","Bachelor of Science in Health Systems Management and Economics"],
+["Degree","Bachelor of Arts in Leadership and Management"],
+["Degree","Bachelor of Business and Information Technology"],
+["Degree","Bachelor of Science in Computer Science"],
+["Degree","Bachelor of Science in Health Records and Information Management"],
+
+/* DIPLOMA */
+
+["Diploma","Diploma in Business and Information Technology"],
+["Diploma","Diploma in Business Management"],
+["Diploma","Diploma in Community Development"],
+["Diploma","Diploma in Clinical Medicine and Surgery"],
+["Diploma","Diploma in Communication"],
+["Diploma","Diploma in Counselling Psychology"],
+["Diploma","Diploma in Computer Science"],
+["Diploma","Diploma in Criminology and Security Management"],
+["Diploma","Diploma in Education Arts"],
+["Diploma","Diploma in Hotel Management"],
+["Diploma","Diploma in Film"],
+["Diploma","Diploma in Journalism"],
+["Diploma","Diploma in Information Technology and Cyber Security"],
+["Diploma","Diploma in Leadership and Management"],
+["Diploma","Diploma in Peace Building and Conflict Resolution"],
+["Diploma","Diploma in Public Relations"],
+["Diploma","Diploma in Social Work"],
+["Diploma","Diploma in Theology"],
+
+/* TVET DIPLOMA */
+
+["TVET Diploma","Accountancy - Level 6"],
+["TVET Diploma","Applied Statistics - Level 6"],
+["TVET Diploma","Broadcast Journalism - Level 6"],
+["TVET Diploma","Business Management - Level 6"],
+["TVET Diploma","Christian Chaplaincy - Level 6"],
+["TVET Diploma","Community Health - Level 6"],
+["TVET Diploma","Criminal Justice Management - Level 6"],
+["TVET Diploma","Christian Ministry - Level 6"],
+["TVET Diploma","Cosmetology - Level 6"],
+["TVET Diploma","Computer Science - Level 6"],
+["TVET Diploma","Cyber Security - Level 6"],
+["TVET Diploma","Data Management and Analytics - Level 6"],
+["TVET Diploma","Digital Journalism - Level 6"],
+["TVET Diploma","Film Production - Level 6"],
+["TVET Diploma","Graphic Design - Level 6"],
+["TVET Diploma","Health Records and Information Technology - Level 6"],
+["TVET Diploma","Human Resource Management - Level 6"],
+["TVET Diploma","Information Communication Technology - Level 6"],
+["TVET Diploma","Marriage and Family Therapy - Level 6"],
+["TVET Diploma","Counselling Psychology - Level 6"],
+["TVET Diploma","Perioperative Theatre Technology"],
+["TVET Diploma","Supply Chain Management - Level 6"],
+["TVET Diploma","Social Work - Level 6"],
+["TVET Diploma","Security Management - Level 6"],
+
+/* TVET CRAFT */
+
+["TVET Craft Certificate","Cosmetology - Level 5"],
+["TVET Craft Certificate","Animation and Digital Media - Level 5"],
+["TVET Craft Certificate","Business Management - Level 5"],
+["TVET Craft Certificate","Christian Chaplaincy - Level 5"],
+["TVET Craft Certificate","Community Health - Level 5"],
+["TVET Craft Certificate","Criminal Justice Management - Level 5"],
+["TVET Craft Certificate","Christian Ministry - Level 5"],
+["TVET Craft Certificate","Graphic Design - Level 5"],
+["TVET Craft Certificate","Health Care Support - Level 5"],
+["TVET Craft Certificate","Health Records and Information Technology - Level 5"],
+["TVET Craft Certificate","Human Resource Management - Level 5"],
+["TVET Craft Certificate","ICT - Level 5"],
+["TVET Craft Certificate","Marriage and Family Therapy - Level 5"],
+["TVET Craft Certificate","Counselling Psychology - Level 5"],
+["TVET Craft Certificate","Perioperative Theatre Technology"],
+["TVET Craft Certificate","Supply Chain Management - Level 5"],
+["TVET Craft Certificate","Social Work - Level 5"],
+["TVET Craft Certificate","Security Management - Level 5"],
+
+/* TVET ARTISAN */
+
+["TVET Artisan Certificate","Christian Ministry - Level 4"],
+["TVET Artisan Certificate","Cosmetology - Level 4"],
+["TVET Artisan Certificate","Care Giver - Level 4"],
+["TVET Artisan Certificate","ICT - Level 4"],
+["TVET Artisan Certificate","Social Work and Community Development - Level 4"],
+
+/* CERTIFICATE */
+
+["Certificate","Certificate in Business and Information Technology"],
+["Certificate","Certificate in Business Management"],
+["Certificate","Certificate in Community Development"],
+["Certificate","Certificate in Chinese Language"],
+["Certificate","Certificate in Communication"],
+["Certificate","Certificate in Computer Science"],
+["Certificate","Certificate in Criminology and Security Management"],
+["Certificate","Certificate in English Language"],
+["Certificate","Certificate in French Language"],
+["Certificate","Certificate in German Language"],
+["Certificate","Certificate in Peace Studies"],
+["Certificate","Certificate in Social Work"],
+["Certificate","Certificate in Theology"],
+["Certificate","Certificate in Counselling Psychology"],
+
+/* PROFESSIONAL */
+
+["Professional","Certificate in Accounting and Management Skills"],
+["Professional","Diploma in Human Resource Management"],
+["Professional","Certified Human Resource Professional"],
+["Professional","Certified Investment and Financial Analyst"],
+["Professional","Certified Information Systems Solutions Expert"],
+["Professional","International Certificate of Digital Literacy"],
+["Professional","Certified Public Accountant"],
+["Professional","Certified Credit Professionals"]
+
+];
+
+
+/* =========================================================
+   SELECTED PROGRAMMES
+========================================================= */
+
+let selectedProgramme = "";
+let forgotSelectedProgramme = "";
+
+
+/* =========================================================
+   SEARCH PROGRAMMES FOR REGISTRATION
+========================================================= */
+
+function searchPrograms(){
+
+    const searchBox =
+        document.getElementById("search");
+
+    const resultsBox =
+        document.getElementById("programResults");
+
+    const text =
+        searchBox.value.trim().toLowerCase();
+
+    resultsBox.innerHTML = "";
+
+    if(text === ""){
+        return;
+    }
+
+    const results =
+        programs.filter(function(program){
+
+            return (
+                program[1].toLowerCase().includes(text) ||
+                program[0].toLowerCase().includes(text)
+            );
+
+        });
+
+
+    if(results.length === 0){
+
+        resultsBox.innerHTML =
+            '<div class="no-results">❌ No programme found</div>';
+
+        return;
+    }
+
+
+    results.forEach(function(program){
+
+        const item =
+            document.createElement("div");
+
+        item.className = "program-item";
+
+        item.innerHTML =
+            '<span class="program-category">' +
+            program[0] +
+            '</span>' +
+            program[1];
+
+        item.onclick = function(){
+
+            selectProgram(
+                program[0],
+                program[1]
+            );
+
+        };
+
+        resultsBox.appendChild(item);
+
+    });
+
+}
+
+
+/* =========================================================
+   SELECT PROGRAMME
+========================================================= */
+
+function selectProgram(category,name){
+
+    selectedProgramme = name;
+
+    document.getElementById("selectedText")
+        .textContent =
+        category + " — " + name;
+
+    document.getElementById("selectedProgram")
+        .style.display = "block";
+
+    document.getElementById("programResults")
+        .innerHTML = "";
+
+    document.getElementById("search")
+        .value = name;
+}
+
+
+/* =========================================================
+   CLEAR PROGRAMME
+========================================================= */
+
+function clearProgram(){
+
+    selectedProgramme = "";
+
+    document.getElementById("selectedProgram")
+        .style.display = "none";
+
+    document.getElementById("selectedText")
+        .textContent = "";
+
+    document.getElementById("search")
+        .value = "";
+
+    document.getElementById("search")
+        .focus();
+}
+
+
+/* =========================================================
+   CREATE ACCOUNT
+========================================================= */
+
+async function createAccount(){
+    const name=document.getElementById("name").value.trim();
+    const email=document.getElementById("remail").value.trim().toLowerCase();
+    const admission=document.getElementById("radm").value.trim().toUpperCase();
+    const password=document.getElementById("rpass").value;
+    const msg=document.getElementById("rmsg");
+    if(!name||!email||!admission||!selectedProgramme){
+        msg.textContent="Please enter your name, email, admission number and select your programme.";
+        return;
+    }
+    if(password.length<9){msg.textContent="Password must be at least 9 characters.";return;}
+    const department=admission.startsWith("BOBIT")?"School of Communication and Computer Studies":"";
+    msg.textContent="Creating your account...";
+    try{
+        const response=await fetch("/api/auth/register-student",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({full_name:name,email,password,registration_number:admission,department,programme:selectedProgramme})});
+        const data=await response.json();
+        if(!response.ok) throw new Error(data.message||"Account could not be created.");
+        msg.textContent="Account created successfully. You can now log in.";
+        setTimeout(()=>{showLogin();document.getElementById("adm").value=admission;document.getElementById("pass").value="";},900);
+    }catch(error){msg.textContent=error.message;}
+}
+
+/* =========================================================
+   LOGIN
+========================================================= */
+
+async function doLogin(){
+    const admission=document.getElementById("adm").value.trim().toUpperCase();
+    const password=document.getElementById("pass").value;
+    const msg=document.getElementById("msg");
+    if(!admission||!password){msg.textContent="Enter your admission number and password.";return;}
+    msg.textContent="Signing in...";
+    try{
+        const response=await fetch("/api/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:admission,password,role:"student"})});
+        const data=await response.json();
+        if(!response.ok) throw new Error(data.message||"Incorrect admission number or password.");
+        const student={name:data.staff.full_name,adm:data.staff.registration_number,programme:data.staff.programme,department:data.staff.department,email:data.staff.email,role:"student"};
+        localStorage.setItem("spuToken",data.token);
+        localStorage.setItem("spuStaff",JSON.stringify(data.staff));
+        localStorage.setItem("loggedStudent",JSON.stringify(student));
+        localStorage.setItem("spuLoggedIn","true");
+        if(document.getElementById("remember").checked)localStorage.setItem("rememberAdm",admission);
+        else localStorage.removeItem("rememberAdm");
+        msg.textContent="Login successful.";
+        setTimeout(()=>window.location.href="index.html",350);
+    }catch(error){msg.textContent=error.message;}
+}
+
+/* =========================================================
+   FORGOT PASSWORD - SHOW PAGE
+========================================================= */
+
+function showForgot(){
+
+    document.getElementById("login")
+        .classList.add("hide");
+
+    document.getElementById("register")
+        .classList.add("hide");
+
+    document.getElementById("forgot")
+        .classList.remove("hide");
+
+    document.getElementById("fmsg")
+        .textContent = "";
+
+}
+
+
+/* =========================================================
+   SEARCH PROGRAMMES FOR PASSWORD RESET
+========================================================= */
+
+function searchForgotPrograms(){
+
+    const searchBox =
+        document.getElementById("forgotSearch");
+
+    const resultsBox =
+        document.getElementById("forgotProgramResults");
+
+    const text =
+        searchBox.value.trim().toLowerCase();
+
+    resultsBox.innerHTML = "";
+
+    if(text === ""){
+        return;
+    }
+
+
+    const results =
+        programs.filter(function(program){
+
+            return (
+                program[1].toLowerCase().includes(text) ||
+                program[0].toLowerCase().includes(text)
+            );
+
+        });
+
+
+    if(results.length === 0){
+
+        resultsBox.innerHTML =
+            '<div class="no-results">❌ No programme found</div>';
+
+        return;
+    }
+
+
+    results.forEach(function(program){
+
+        const item =
+            document.createElement("div");
+
+        item.className = "program-item";
+
+        item.innerHTML =
+            '<span class="program-category">' +
+            program[0] +
+            '</span>' +
+            program[1];
+
+
+        item.onclick = function(){
+
+            selectForgotProgram(
+                program[0],
+                program[1]
+            );
+
+        };
+
+
+        resultsBox.appendChild(item);
+
+    });
+
+}
+
+
+/* =========================================================
+   SELECT PROGRAMME FOR PASSWORD RESET
+========================================================= */
+
+function selectForgotProgram(category,name){
+
+    forgotSelectedProgramme = name;
+
+    document.getElementById("forgotSelectedText")
+        .textContent =
+        category + " — " + name;
+
+    document.getElementById("forgotSelectedProgram")
+        .style.display = "block";
+
+    document.getElementById("forgotProgramResults")
+        .innerHTML = "";
+
+    document.getElementById("forgotSearch")
+        .value = name;
+
+}
+
+
+/* =========================================================
+   CLEAR FORGOT PROGRAMME
+========================================================= */
+
+function clearForgotProgram(){
+
+    forgotSelectedProgramme = "";
+
+    document.getElementById("forgotSelectedProgram")
+        .style.display = "none";
+
+    document.getElementById("forgotSelectedText")
+        .textContent = "";
+
+    document.getElementById("forgotSearch")
+        .value = "";
+
+    document.getElementById("forgotSearch")
+        .focus();
+
+}
+
+
+/* =========================================================
+   RESET PASSWORD
+========================================================= */
+
+function resetPassword(){
+
+    const admission =
+        document.getElementById("forgotAdm")
+        .value.trim()
+        .toLowerCase();
+
+    const newPassword =
+        document.getElementById("newPassword")
+        .value;
+
+    const confirmPassword =
+        document.getElementById("confirmPassword")
+        .value;
+
+
+    if(!admission){
+
+        document.getElementById("fmsg")
+            .textContent =
+            "❌ Please enter your admission number.";
+
+        return;
+    }
+
+
+    if(!forgotSelectedProgramme){
+
+        document.getElementById("fmsg")
+            .textContent =
+            "❌ Please select your programme.";
+
+        return;
+    }
+
+
+    if(newPassword.length < 6){
+
+        document.getElementById("fmsg")
+            .textContent =
+            "❌ Password must be at least 6 characters.";
+
+        return;
+    }
+
+
+    if(newPassword !== confirmPassword){
+
+        document.getElementById("fmsg")
+            .textContent =
+            "❌ Passwords do not match.";
+
+        return;
+    }
+
+
+    let accounts =
+        JSON.parse(
+            localStorage.getItem("spuAccounts") || "[]"
+        );
+
+
+    const studentIndex =
+        accounts.findIndex(function(student){
+
+            return (
+                student.adm === admission &&
+                student.programme === forgotSelectedProgramme
+            );
+
+        });
+
+
+    if(studentIndex === -1){
+
+        document.getElementById("fmsg")
+            .textContent =
+            "❌ Admission number and programme do not match.";
+
+        return;
+    }
+
+
+    accounts[studentIndex].password =
+        newPassword;
+
+
+    localStorage.setItem(
+        "spuAccounts",
+        JSON.stringify(accounts)
+    );
+
+
+    document.getElementById("fmsg")
+        .textContent =
+        "✅ Password reset successfully!";
+
+
+    setTimeout(function(){
+
+        showLogin();
+
+        document.getElementById("adm")
+            .value = admission;
+
+        document.getElementById("pass")
+            .value = "";
+
+        document.getElementById("forgotAdm")
+            .value = "";
+
+        document.getElementById("newPassword")
+            .value = "";
+
+        document.getElementById("confirmPassword")
+            .value = "";
+
+        clearForgotProgram();
+
+    },1000);
+
+}
+
+
+/* =========================================================
+   SHOW LOGIN
+========================================================= */
+
+function showLogin(){
+
+    document.getElementById("register")
+        .classList.add("hide");
+
+    document.getElementById("forgot")
+        .classList.add("hide");
+
+    document.getElementById("login")
+        .classList.remove("hide");
+
+}
+
+
+/* =========================================================
+   SHOW REGISTER
+========================================================= */
+
+function showRegister(){
+
+    document.getElementById("login")
+        .classList.add("hide");
+
+    document.getElementById("forgot")
+        .classList.add("hide");
+
+    document.getElementById("register")
+        .classList.remove("hide");
+
+    document.getElementById("rmsg")
+        .textContent = "";
+
+}
+
+
+/* =========================================================
+   SHOW/HIDE LOGIN PASSWORD
+========================================================= */
+
+function toggleLoginPassword(){
+
+    const password =
+        document.getElementById("pass");
+
+    const button =
+        event.target;
+
+    if(password.type === "password"){
+
+        password.type = "text";
+
+        button.textContent = "Hide";
+
+    }else{
+
+        password.type = "password";
+
+        button.textContent = "Show";
+
+    }
+
+}
+
+
+/* =========================================================
+   SHOW/HIDE REGISTER PASSWORD
+========================================================= */
+
+function toggleRegisterPassword(){
+
+    const password =
+        document.getElementById("rpass");
+
+    const button =
+        event.target;
+
+    if(password.type === "password"){
+
+        password.type = "text";
+
+        button.textContent = "Hide";
+
+    }else{
+
+        password.type = "password";
+
+        button.textContent = "Show";
+
+    }
+
+}
+
+
+/* =========================================================
+   SHOW/HIDE RESET PASSWORD
+========================================================= */
+
+function toggleResetPassword(){
+
+    const password =
+        document.getElementById("newPassword");
+
+    const button =
+        event.target;
+
+    if(password.type === "password"){
+
+        password.type = "text";
+
+        button.textContent = "Hide";
+
+    }else{
+
+        password.type = "password";
+
+        button.textContent = "Show";
+
+    }
+
+}
+
+
+/* =========================================================
+   REMEMBER ADMISSION
+========================================================= */
+
+window.onload = function(){
+
+    const saved =
+        localStorage.getItem("rememberAdm");
+
+
+    if(saved){
+
+        document.getElementById("adm")
+            .value = saved;
+
+        document.getElementById("remember")
+            .checked = true;
+
+    }
+
+};
+
+</script>
+
+</body>
+</html>

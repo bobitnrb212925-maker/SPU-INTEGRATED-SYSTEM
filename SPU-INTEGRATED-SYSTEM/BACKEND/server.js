@@ -1,0 +1,13 @@
+const express = require('express');
+const path = require('path');
+const api = require('./routes/api');
+require('./config/database');
+const app = express();
+app.use(express.json({limit:'2mb'}));
+app.use(express.urlencoded({extended:true}));
+app.use(express.static(path.join(__dirname,'..','FRONTEND')));
+app.use('/api',api);
+app.get('/api/health',(req,res)=>res.json({success:true,message:'SPU backend is running.'}));
+app.get('*',(req,res)=>res.sendFile(path.join(__dirname,'..','FRONTEND','login.html')));
+const port=process.env.PORT||5000;
+app.listen(port,()=>console.log(`SPU integrated system running at http://localhost:${port}`));
